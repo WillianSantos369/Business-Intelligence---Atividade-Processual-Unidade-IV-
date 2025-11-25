@@ -1,0 +1,126 @@
+RELATÓRIO DE DESENVOLVIMENTO: Atividade Processual - Unidade IV
+
+AlUNO: Willian Nunes dos Santos
+
+DISCIPLINA: Business Intelligence
+
+
+1. INTRODUÇÃO E OBJETIVO
+
+O objetivo deste projeto foi desenvolver uma aplicação em Python para extrair automaticamente (WebScraping) dados de preços e títulos de livros de um website de e-commerce simulado. A aplicação visaautomatizar a coleta de dados para análise de preços.
+
+Website Alvo:Books to Scrape
+Justificativa: O site foi escolhido por ser um ambiente seguro paratestes de scraping, permitindo a extração de dados sem violar termos de serviço comerciaiscomplexos e possuindo uma estrutura HTML clara e paginada.
+
+
+2. ANÁLISE DA ESTRUTURA HTML
+
+
+Para realizar a extração, foi necessário inspecionar o código fonte da página utilizando as ferramentasde desenvolvedor do navegador (DevTools).
+
+Identificou-se os seguintes padrões:
+
+Container do Produto: Cada livro está encapsulado em uma tag <article> com a classe product_pod.
+
+Título: Localizado dentro de um <h3>, dentro de uma tag <a> no atributo title.
+
+Preço: Localizado em uma tag <p> com a classe price_color. O texto original contém osímbolo da moeda (£) que precisou ser tratado.
+
+Paginação: A URL segue o padrão catalogue/page-X.html, o que facilitou a criação doalgoritmo de iteração.
+
+
+3. FERRAMENTAS E BIBLIOTECAS UTILIZADAS 
+
+
+Python 3: Linguagem base.
+
+Requests: Para realizar as requisições HTTP (baixar o HTML da página).
+
+BeautifulSoup (bs4): Para fazer o "parsing" (análise e navegação) da árvore HTML.
+
+Pandas:Para estruturar os dados em tabela e exportar para CSV facilmente.
+
+
+4. ALGORITMO DE EXTRAÇÃO
+
+O algoritmo foi implementado seguindo a lógica:
+
+A) Definição da URL base.
+B) Loop for para percorrer o número de páginas desejado.
+C) Requisição GET para obter o conteúdo HTML.
+D) Busca de todos os elementos <article class="product_pod">.
+E) Iteração sobre cada livro para extrair texto limpo de título e preço.
+F) Armazenamento em uma lista de dicionários.
+G) Exportação final para arquivo.csv.
+
+
+5. RESULTADOS E DESAFIOS
+
+O script foi executado com sucesso varrendo 5 páginas do catálogo.
+Formato de saída: Arquivo relatorio_precos_livros.csv contendo colunas Título, Preço,Disponibilidade e Página de Origem.
+
+Desafios enfrentados:
+Limpeza de dados, o preço vinha com caracteres especiais (£), exigindo o uso de métodos destring (replace) para converter em número decimal puro.
+Codificação para garantir que o arquivo abrisse corretamente no Excel, foi necessário usar oencodingutf-8-sig.
+
+
+6. CÓDIGO FONTE 
+
+# Importar as bibliotecas necessárias
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+#---------------------------
+# Corpo principal da aplicação
+#----------------------------
+
+# Endereço onde iremos buscar os dados a serem 'raspados'
+url = 'http://books.toscrape.com/'
+
+# Executar a chamada ao endereço carregado na variavel url, carregando o resultado para a variavel pagina
+pagina = requests.get(url)
+
+# Traduzir o conteudo de 'pagina' para o formato html
+soup = BeautifulSoup(pagina.content, 'html.parser')
+
+# Filtro do html separando efetivamente os blocos de produtos
+lista_produtos_html = soup.find_all('article', class_='product_pod')
+
+# Criar uma lista vazia para guardar nossos dados
+dados_extraidos = []
+
+# Varrer cada item encontrado para tirar Título e Preço
+for produto in lista_produtos_html:
+    # Pegar o titulo
+    titulo = produto.find('h3').find('a')['title']
+    
+    # Pegar o preço
+    preco = produto.find('p', class_='price_color').text
+    
+    # Adicionar na nossa lista
+    dados_extraidos.append({
+        'Nome do Livro': titulo, 
+        'Preço': preco
+    })
+
+#------------------------------------------------------------------
+
+# Tecnologia: Transformar a lista de dados para um dataframe, usando a biblioteca de pandas
+dataframe = pd.DataFrame(dados_extraidos)
+
+#Salva a tabela do dataframe em uma planilha excel
+dataframe.to_csv('relatorio_livros_toscrape.csv', index=False, encoding='utf-8-sig')
+
+
+7. OBSERVAÇÕES
+
+O código completo encontra-se também no arquivo atividade_processual_unidade_iv.py neste repositório.
+
+Este projeto foi desenvolvido respeitando as diretrizes éticas de web scraping, utilizando um sitedestinado a fins educacionais.
+
+
+
+
+
+
